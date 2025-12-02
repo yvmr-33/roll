@@ -1,0 +1,56 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: example-app
+  labels:
+    app: example-app
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: example-app
+  template:
+    metadata:
+      labels:
+        app: example-app
+    spec:
+      containers:
+      - name: app-container
+        image: docker.io/yvmr/np:latest
+        ports:
+        - containerPort: 3000
+  
+  strategy:
+    canary:
+      # These services define how traffic is routed to the stable and new versions
+      stableService: example-app-active
+      canaryService: example-app-preview
+      steps:
+      - setWeight: 20       # Send 20% traffic to the new version (canary)
+      - pause: {}           # Pause indefinitely for manual check/validation
+      - setWeight: 50       # Once manually promoted, send 50% traffic
+      - pause: {} # Wait 30 seconds
+      - setWeight: 80       # Once manually promoted, send 50% traffic
+      - pause: {} 
+      - setWeight: 90       # Once manually promoted, send 50% traffic
+      - pause: {} 
+      - setWeight: 100      # Final promotion to 100% traffic
+
+---
+
+
+
+# 3. Service for Preview/Canary Traffic (Optional, but often useful for testing)
+# You might use this internally for testing the canary version directly.
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: example-app-preview
+# spec:
+#   ports:
+#   - port: 80
+#     targetPort: 8080
+#     protocol: TCP
+#   # IMPORTANT: The Rollout controller manages the selector for this Service
+#   selector:
+#     app: example-app

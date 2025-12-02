@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: example-app-active
+spec:
+  type: LoadBalancer # Or ClusterIP, NodePort, etc.
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+  # IMPORTANT: The Rollout controller manages the selector for this Service
+  selector:
+    app: example-app

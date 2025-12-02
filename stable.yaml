@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: example-app-preview 
+  # (Optional, but recommended if you are not using 'default')
+  # namespace: your-namespace
+spec:
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+  # The Rollout controller manages the selector for this Service
+  selector:
+    app: example-app # Matches the pod template labels
